@@ -73,6 +73,8 @@ for (let [i, x] of [
     units: (i % 3) + 1,
     state: i === 6 ? "维护" : i === 4 ? "停用" : "开放",
   });
+// Pace independent groups below the gateway write budget. Keep each race simultaneous.
+await sleep(1550);
 await a.cmd("保存设备", machine, 409);
 await a.cmd("保存设备", { ...machine, units: -1 }, 400);
 const project = {
@@ -161,6 +163,7 @@ await o.login("staff", empPass, "staff");
 await b.list("accounts", {}, 403);
 await b.list("orders", { export: true }, 403);
 await o.list("ledger", {}, 403);
+await sleep(1550);
 await o.cmd("保存设备", machine, 403);
 await b.cmd("入账", { id: 3, token: secret() }, 403);
 const fund = {
@@ -195,7 +198,7 @@ const data = async (user, j, starts, date = day(1)) => {
     version: 1,
   };
 };
-await sleep(1200);
+await sleep(2000);
 const args = await data(m, 1, "08:00,17:00");
 assert.equal(
   args.total,
@@ -212,6 +215,7 @@ assert.equal((await menu(b, 2)).slots[0].remain, 0);
 assert.equal((await menu(b, 2)).slots[1].remain, 1);
 await b.cmd("预约", await data(b, 2, "08:30,09:00"), 409);
 assert.equal((await menu(b, 2)).slots[1].remain, 1);
+await sleep(1550);
 const pay = { id: first.id, revision: 1, points: 500, usedpass: 0 };
 await m.cmd("支付", { ...pay, points: 3001 }, 409);
 await race(3, () => m.cmd("支付", pay, [200, 409]));
@@ -225,7 +229,7 @@ await race(4, () => m.cmd("取消预约", ref(paid), [200, 409]));
 assert.equal((await menu(m)).wallet.balance, 50000);
 assert.equal((await menu(m)).wallet.points, 1500);
 assert.equal((await row(m, first.id)).state, "已取消");
-await sleep(1400);
+await sleep(2000);
 const other = await data(b, 2, "08:30");
 const winner = await race(8, (i) =>
   i % 2
@@ -233,6 +237,7 @@ const winner = await race(8, (i) =>
     : m.cmd("预约", { ...args, token: secret() }, [200, 409]),
 );
 await a.cmd("取消预约", ref(await row(a, winner.id)));
+await sleep(1550);
 const calendar = {
   device: 1,
   day: day(2),
@@ -257,6 +262,7 @@ await a.cmd("保存设备", { ...machine, state: "维护", id: 1, revision: 1 })
 await m.cmd("预约", { ...args, token: secret() }, 409);
 await a.cmd("保存设备", { ...machine, id: 1, revision: 1 }, 409);
 await a.cmd("保存设备", { ...machine, id: 1, revision: 2 });
+await sleep(1550);
 const q = await data(b, 3, "11:00", day(3));
 const held = await b.cmd("预约", q);
 await b.cmd("支付", { id: held.id, revision: 1, points: 0, usedpass: 1 });
@@ -282,6 +288,7 @@ const policy = {
   penalty: 1,
   daysban: 3,
 };
+await sleep(1550);
 await a.cmd("保存规则", policy);
 await b.cmd("预约", await data(b, 1, "13:00", day(3)), 409);
 await b.cmd("取消预约", { id: re.id, revision: 4 });
@@ -386,6 +393,7 @@ sql("update booking set day='" + day(-1) + "' where id=" + missing.id);
 await o.cmd("爽约", { id: missing.id, revision: 1 });
 await b.cmd("预约", { ...other, token: secret() }, 409);
 await a.cmd("修改档案", { ...acc, revision: 4, blocked: 0, banned: "" });
+await sleep(1550);
 const close = await m.cmd("预约", await data(m, 2, "13:30", day(6)));
 sql("update booking set cancelmin=20000 where id=" + close.id);
 await m.cmd("取消预约", { id: close.id, revision: 1 }, 409);
